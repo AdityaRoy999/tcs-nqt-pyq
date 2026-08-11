@@ -1,0 +1,12 @@
+# Internal design reference — not part of the published site
+SKILL.md
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local helper scripts / extracted text
+analyze.py
+**/paper-*.txt
+page.html

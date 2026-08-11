@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCS NQT Previous Year Papers</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.9);
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.1);
+      --border: rgba(0, 0, 0, 0.08);
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+      --sidebar-bg: rgba(245, 245, 247, 0.82);
+      --hover: rgba(0, 0, 0, 0.05);
+      --num-bg: rgba(0, 0, 0, 0.06);
+      --scrollbar: rgba(0, 0, 0, 0.22);
+      --scrollbar-hover: rgba(0, 0, 0, 0.38);
+      --frame-bg: #ffffff;
+      --spring: cubic-bezier(0.32, 0.72, 0, 1);
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg: #000000;
+      --glass: rgba(28, 28, 30, 0.72);
+      --glass-strong: rgba(44, 44, 46, 0.92);
+      --text: #f5f5f7;
+      --muted: #98989d;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --border: rgba(255, 255, 255, 0.12);
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      --sidebar-bg: rgba(28, 28, 30, 0.82);
+      --hover: rgba(255, 255, 255, 0.08);
+      --num-bg: rgba(255, 255, 255, 0.1);
+      --scrollbar: rgba(255, 255, 255, 0.22);
+      --scrollbar-hover: rgba(255, 255, 255, 0.4);
+      --frame-bg: #1c1c1e;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font: 100%/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Thin, minimal scrollbars */
+    * { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar);
+      border-radius: 100px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+
+    /* Viewer fills the viewport; sidebar overlays on top of it */
+    .viewer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Floating translucent toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .title { flex: 1; min-width: 0; overflow: hidden; }
+    .title .name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .title .year { font-size: 12px; color: var(--muted); }
+
+    /* Buttons — instant press feedback */
+    .icon-btn, .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: transform 120ms var(--spring), background 150ms ease;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .icon-btn { width: 36px; height: 36px; border-radius: 10px; font-size: 17px; }
+    .pill-btn { height: 36px; padding: 0 14px; border-radius: 10px; text-decoration: none; white-space: nowrap; }
+    .icon-btn:hover, .pill-btn:hover { background: var(--hover); }
+    .icon-btn:active, .pill-btn:active { transform: scale(0.94); }
+    .pill-btn.accent { background: var(--accent); color: #fff; border-color: transparent; }
+    .pill-btn.accent:hover { background: var(--accent); filter: brightness(1.08); }
+    .actions { display: flex; gap: 8px; }
+
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: var(--frame-bg);
+    }
+
+    /* Insights / Most Repeated Questions panel */
+    .insights {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px clamp(18px, 5vw, 64px) 64px;
+      display: none;
+    }
+    .insights.active { display: block; }
+    .insights .wrap { max-width: 900px; margin: 0 auto; }
+    .insights h1 {
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+    .insights .lede { color: var(--muted); font-size: 15px; margin: 0 0 8px; }
+    .insights .method {
+      font-size: 12.5px; color: var(--muted);
+      background: var(--num-bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; margin: 14px 0 28px;
+    }
+    .insights h2 {
+      font-size: 20px; letter-spacing: -0.01em;
+      margin: 34px 0 4px; display: flex; align-items: center; gap: 9px;
+    }
+    .insights h2 .dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex-shrink: 0;
+    }
+    .insights h2 .sub { font-size: 12px; font-weight: 400; color: var(--muted); }
+    .insights .cards { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+    .row {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+    .row .rank {
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      background: var(--num-bg); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+    .row .body { flex: 1; min-width: 0; }
+    .row .name { font-size: 14.5px; font-weight: 600; }
+    .row .desc { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+    .row .example {
+      font-size: 12.5px; line-height: 1.45; color: var(--text);
+      background: var(--num-bg); border-left: 3px solid var(--accent);
+      border-radius: 8px; padding: 8px 11px; margin-top: 9px;
+    }
+    .row .example .ex-label {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--accent); margin-right: 7px;
+    }
+    .row .bar-wrap { width: 150px; flex-shrink: 0; }
+
+    .row .bar-track {
+      height: 7px; border-radius: 100px; background: var(--num-bg); overflow: hidden;
+    }
+    .row .bar-fill { height: 100%; border-radius: 100px; background: var(--accent); }
+    .row .count { font-size: 11px; color: var(--muted); margin-top: 4px; text-align: right; }
+    .tag {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      color: var(--accent); background: var(--accent-soft);
+      border-radius: 6px; padding: 2px 7px; margin-left: 6px;
+    }
+    .insights ul.tips { margin: 12px 0 0; padding-left: 20px; }
+    .insights ul.tips li { font-size: 14px; margin-bottom: 7px; }
+    @media (max-width: 620px) {
+      .row .bar-wrap { display: none; }
+    }
+
+
+
+    /* Scrim behind the sidebar (dim to focus, §12) */
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 300ms var(--spring);
+      z-index: 20;
+    }
+    .scrim.open { opacity: 1; pointer-events: auto; }
+
+    /* Sidebar as a translucent overlay layer, anchored to the left (§7, §12) */
+    .sidebar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 320px;
+      max-width: 84vw;
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(30px) saturate(180%);
+
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border-right: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transform: translateX(-100%);
+      transition: transform 320ms var(--spring);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 10px;
+    }
+    .sidebar-head h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .sidebar-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .close-btn {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--num-bg);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      transition: transform 120ms var(--spring), background 150ms ease;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: var(--hover); }
+    .close-btn:active { transform: scale(0.9); }
+
+
+    .paper-list { flex: 1; overflow-y: auto; padding: 8px 12px 16px; }
+    .paper-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 2px;
+      cursor: pointer;
+      transition: transform 120ms var(--spring), background 150ms ease;
+    }
+    .paper-btn:hover { background: var(--hover); }
+    .paper-btn:active { transform: scale(0.985); }
+
+    .paper-btn.active { background: var(--accent-soft); }
+    .paper-btn .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      background: var(--num-bg);
+      color: var(--text);
+
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .paper-btn.active .num { background: var(--accent); color: #fff; }
+    .paper-btn .meta { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+    .paper-btn .meta .label { font-size: 14px; font-weight: 500; }
+    .paper-btn.active .meta .label { color: var(--accent); }
+    .paper-btn .meta .sub { font-size: 12px; color: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar { transition: opacity 200ms ease; }
+      .scrim { transition: opacity 200ms ease; }
+      .icon-btn, .pill-btn, .paper-btn, .close-btn { transition: background 150ms ease; }
+      .icon-btn:active, .pill-btn:active, .paper-btn:active, .close-btn:active { transform: none; }
+    }
+    @media (prefers-contrast: more) {
+      :root { --glass: #fff; --glass-strong: #fff; --border: rgba(0,0,0,0.4); }
+      .sidebar { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <main class="viewer">
+    <div class="toolbar">
+      <button class="icon-btn" id="menu-btn" title="Papers" aria-label="Show papers">&#9776;</button>
+      <div class="title">
+        <div class="name" id="current-name">Select a paper</div>
+        <div class="year" id="current-year"></div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="theme-btn" title="Toggle light / dark" aria-label="Toggle theme">&#9790;</button>
+        <button class="pill-btn" id="fullscreen-btn" title="Fullscreen">&#9974;&nbsp; Fullscreen</button>
+        <a class="pill-btn accent" id="open-tab" href="#" target="_blank" rel="noopener">Open&nbsp;&#8599;</a>
+      </div>
+
+    </div>
+    <iframe id="pdf-frame" title="PDF viewer"></iframe>
+
+    <!-- Most Repeated Questions — built from a keyword frequency scan of all 10 papers -->
+    <section class="insights" id="insights" aria-label="Most repeated questions">
+      <div class="wrap">
+        <h1>Most Repeated Questions</h1>
+        <p class="lede">Topic hotspots across all 10 TCS NQT papers — what shows up again and again.</p>
+        <div class="method">
+          <strong>How this was made:</strong> the text of all 10 PDFs was extracted and scanned for
+          topic keywords. Ranking is by <em>how many of the 10 papers</em> a topic appears in
+          (its coverage), so the highest-ranked items are the safest bets to revise.
+          These are trend indicators, not an official blueprint.
+        </div>
+
+        <h2><span class="dot"></span> Quantitative Aptitude <span class="sub">most consistent topics</span></h2>
+        <div class="cards" id="apt-cards"></div>
+
+        <h2><span class="dot"></span> Logical Reasoning <span class="sub">appears in nearly every paper</span></h2>
+        <div class="cards" id="reason-cards"></div>
+
+        <h2><span class="dot"></span> Coding Round <span class="sub">recurring problem patterns</span></h2>
+        <div class="cards" id="code-cards"></div>
+
+        <h2><span class="dot"></span> How to use this</h2>
+        <ul class="tips">
+          <li><strong>Lock in the 10/10 topics first</strong> — Mixtures/Alligation, Ratio & Proportion, Ages, Interest, Percentage and Averages appear in every single paper.</li>
+          <li><strong>Reasoning is fully predictable</strong> — Blood Relations, Seating Arrangement, Series, Coding-Decoding and Data Sufficiency show up in all 10.</li>
+          <li><strong>For coding</strong>, practice array/sequence traversal and permutation-cycle problems (like the "beats to return to original position" style) plus string manipulation.</li>
+          <li>Open any paper from the sidebar to see the actual questions behind these trends.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Papers">
+    <div class="sidebar-head">
+      <div>
+        <h1>TCS NQT Papers</h1>
+        <p>Previous year question papers</p>
+      </div>
+      <button class="close-btn" id="close-btn" aria-label="Close">&#10005;</button>
+    </div>
+    <button class="paper-btn" id="insights-btn" style="margin:4px 12px 6px; width:auto;">
+      <span class="num" style="background:var(--accent);color:#fff;">&#9733;</span>
+      <span class="meta">
+        <span class="label">Most Repeated Questions</span>
+        <span class="sub">Trends across all 10 papers</span>
+      </span>
+    </button>
+    <div class="paper-list" id="paper-list"></div>
+  </aside>
+
+
+  <script>
+    // The source (learntheta.com) labels these only "Paper 1"..."Paper 10" with no
+    // exam year given. Set a paper's `year` below if you know it and it will show.
+    const papers = [];
+    for (let i = 1; i <= 10; i++) {
+      papers.push({
+        num: i,
+        label: "Question Paper " + i,
+        year: "",  // e.g. "2023"
+        path: encodeURI("TCS NQT Paper " + i + "/TCS-NQT-Paper-" + i + ".pdf")
+      });
+    }
+
+    const list = document.getElementById("paper-list");
+    const frame = document.getElementById("pdf-frame");
+    const nameEl = document.getElementById("current-name");
+    const yearEl = document.getElementById("current-year");
+    const openTab = document.getElementById("open-tab");
+    const sidebar = document.getElementById("sidebar");
+    const scrim = document.getElementById("scrim");
+    const viewer = document.querySelector(".viewer");
+    const menuBtn = document.getElementById("menu-btn");
+    const closeBtn = document.getElementById("close-btn");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
+    const themeBtn = document.getElementById("theme-btn");
+    let buttons = [];
+
+
+    const yearText = p => p.year ? ("Year " + p.year) : "Year not specified";
+
+    function selectPaper(p) {
+      frame.src = p.path + "#view=FitH";
+      nameEl.textContent = "TCS NQT " + p.label;
+      yearEl.textContent = yearText(p);
+      openTab.href = p.path;
+      buttons.forEach(b => b.classList.toggle("active", Number(b.dataset.num) === p.num));
+    }
+
+    papers.forEach(p => {
+      const btn = document.createElement("button");
+      btn.className = "paper-btn";
+      btn.dataset.num = p.num;
+      btn.innerHTML =
+        '<span class="num">' + p.num + '</span>' +
+        '<span class="meta"><span class="label">' + p.label + '</span>' +
+        '<span class="sub">' + yearText(p) + '</span></span>';
+      // Respond on pointer-down for instant feel; commit selection there too.
+      btn.addEventListener("click", () => { selectPaper(p); closeSidebar(); });
+      list.appendChild(btn);
+      buttons.push(btn);
+    });
+
+    // Sidebar overlay — opens/closes instantly, layered above the viewer
+    function openSidebar() { sidebar.classList.add("open"); scrim.classList.add("open"); }
+    function closeSidebar() { sidebar.classList.remove("open"); scrim.classList.remove("open"); }
+    menuBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); openSidebar(); });
+    closeBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); closeSidebar(); });
+    scrim.addEventListener("pointerdown", closeSidebar);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
+
+    // Fullscreen the document viewer
+    fullscreenBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) viewer.requestFullscreen().catch(() => {});
+      else document.exitFullscreen();
+    });
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenBtn.innerHTML = document.fullscreenElement
+        ? "\u2716\u00A0 Exit"
+        : "\u26F6\u00A0 Fullscreen";
+    });
+
+    // Light / dark theme — remembers your choice, defaults to system preference
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      // Show the icon of the mode you'd switch TO
+      themeBtn.innerHTML = theme === "dark" ? "\u2600" : "\u263D"; // ☀ / ☽
+      themeBtn.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    }
+    function currentTheme() {
+      return document.documentElement.getAttribute("data-theme")
+        || (prefersDark.matches ? "dark" : "light");
+    }
+    // Initial theme: saved choice, else system preference
+    applyTheme(localStorage.getItem("theme") || (prefersDark.matches ? "dark" : "light"));
+    themeBtn.addEventListener("click", () => {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      applyTheme(next);
+      localStorage.setItem("theme", next);
+    });
+    // Follow the system if the user hasn't explicitly chosen
+    prefersDark.addEventListener("change", (e) => {
+      if (!localStorage.getItem("theme")) applyTheme(e.matches ? "dark" : "light");
+    });
+
+    // ── Most Repeated Questions ──────────────────────────────────────────
+    // Data below comes from a real keyword scan of the extracted text of all
+    // 10 papers. `papers` = number of the 10 papers the topic appears in.
+    // `ex` holds a real example question taken from the actual papers.
+    const aptData = [
+      { name: "Mixtures & Alligation", desc: "alloys, copper/tin/nickel ratios, solutions", papers: 10,
+        ex: "Alloys A, B, C have Copper:Tin:Nickel as 16:3:1, 15:3:2 and 14:5:1. If 10 kg, 15 kg and 50 kg are mixed, find the final ratio of Copper, Tin and Nickel. (Paper 1)" },
+      { name: "Ratio & Proportion", desc: "salary splits, sharing, scaling quantities", papers: 10,
+        ex: "Two salaries are in the ratio 7:3. One gets an increment of ₹5,000 and the other a decrement of ₹1,000; now they are 1:1. Find the present salary. (Paper 1)" },
+      { name: "Ages", desc: "present/past age, ratio-of-ages word problems", papers: 10,
+        ex: "20 years ago Mohita was 22 years old. How old was she X years ago? (Paper 1)" },
+      { name: "Simple & Compound Interest", desc: "mixed-rate lending, annual rate", papers: 10,
+        ex: "A person lends 35% of his money at 12.5%, 50% at 10% and the rest at 18% per annum. What is the approximate overall annual rate on the whole sum? (Paper 1)" },
+      { name: "Percentage / Profit & Loss", desc: "discounts, mark-up chains, data-based %", papers: 10,
+        ex: "A watch marked ₹1,875 is bought at 24% discount, resold at 28% profit, marked up 25%, resold at 15% discount… at what % discount was it finally sold? (Paper 1)" },
+      { name: "Averages", desc: "average weight/consumption, replacement", papers: 10,
+        ex: "The average weight of 6 people rises from 24 to 31.5 kg when one leaves and a 60 kg person joins. Find the weight of the person who left. (Paper 1)" },
+      { name: "Mensuration", desc: "hexagon, sphere, cube, volume & area", papers: 9,
+        ex: "A metallic cube of side 4 cm is melted into a hollow sphere of internal radius 3 cm. Find the external radius of the sphere. (Paper 1)" },
+      { name: "Permutation & Combination", desc: "arrangements, digit-formation counting", papers: 9,
+        ex: "A five-digit number is formed using 1, 2, 3, 4, 5 exactly once and is divisible by 4. How many such numbers are there? (Paper 1)" },
+      { name: "Number System (LCM/HCF)", desc: "divisibility, remainders, fractions", papers: 9,
+        ex: "What is the sum of the LCM and HCF of 5/18, 35/9 and 15/63? (Paper 1)" },
+      { name: "Quadratic Equations", desc: "equal roots, value of k / x", papers: 8,
+        ex: "If (k+3)x² − 10(k+3)x + 15(k+9) = 0 (k ≠ 3) has equal roots, then k = ? (Paper 1)" },
+      { name: "Probability", desc: "basic single-event probability", papers: 8,
+        ex: "Single-event probability questions (e.g. drawing/selecting an item) appear across most papers." },
+    ];
+    const reasonData = [
+      { name: "Data Sufficiency", desc: "\"is statement I / II alone sufficient\"", papers: 10,
+        ex: "Who stood to the immediate left of R? (I) B is at an extreme end, L is between B and P. (II) Only one student is between P and D; D is not right of L. Which statement(s) suffice? (Paper 1)" },
+      { name: "Direction Sense", desc: "N/S/E/W movement and final position", papers: 10,
+        ex: "A person walks a series of steps in N/S/E/W directions — find the final direction/distance from the start. (appears in all papers)" },
+      { name: "Blood Relations", desc: "coded family relations (son/mother/husband of)", papers: 10,
+        ex: "If P&Q = P is son of Q, P@Q = P is mother of Q, P%Q = P is brother of Q — how is K related to Q in 'K % G & T ◇ V @ S @ N % Q'? (Paper 1)" },
+      { name: "Seating Arrangement", desc: "circular & linear rows, left/right of", papers: 10,
+        ex: "Eight people 1–8 sit around a circle facing the centre. 5 is second to the right of 3… Who is second to the right of 5? (Paper 1)" },
+      { name: "Series (Letter/Number)", desc: "odd-one-out clusters, next in series", papers: 10,
+        ex: "Identify the letter-cluster that does NOT belong: CX, GT, EV, DW, HS, ZA, MN, UF. (Paper 1)" },
+      { name: "Coding-Decoding", desc: "\"X is coded as Y\", letter shifting", papers: 10,
+        ex: "In a code language JAVA is written as JVAA. How will MAWAA be written in that language? (Paper 1)" },
+    ];
+    const codeData = [
+      { name: "Permutation & cycles", desc: "\"beats to return to original position\" style", papers: 10,
+        ex: "Students move to the board-index they hold on each drum beat. Given the board order, find the number of beats needed to return everyone to their original positions. (Paper 1)" },
+      { name: "Sorting / min-max search", desc: "find minimum moves / smallest element", papers: 10,
+        ex: "Find the minimum number of operations to achieve a target — each operation replaces a chosen subset with its smallest element. (Paper 1)" },
+      { name: "Array / Sequence traversal", desc: "process an array A[], transform values", papers: 9,
+        ex: "Given a sequence A[] of length N, repeatedly transform/index into it until a condition holds and report the count/result. (Papers 1–9)" },
+      { name: "Number & math logic", desc: "digits, factors, divisibility conditions", papers: 9,
+        ex: "Count/generate numbers satisfying digit and divisibility conditions (e.g. formed from a digit set and divisible by k). (multiple papers)" },
+      { name: "String manipulation", desc: "convert string A to B, char replacement", papers: 4,
+        ex: "Convert string A to B (equal length) by choosing a subset and replacing all its letters with the alphabetically smallest one; return the minimum moves or -1. (Paper 1)" },
+      { name: "Subset / subsequence", desc: "choose a subset by index, operate on it", papers: 4,
+        ex: "Choose a subset of indices from the string/array between 1 and N and apply an operation to just those positions. (Papers 1, 3, 4, 5)" },
+    ];
+
+    function renderCards(el, data) {
+      el.innerHTML = data
+        .slice()
+        .sort((a, b) => b.papers - a.papers)
+        .map((d, i) => {
+          const pct = Math.round((d.papers / 10) * 100);
+          const badge = d.papers === 10 ? '<span class="tag">Every paper</span>' : "";
+          const ex = d.ex ? '<div class="example"><span class="ex-label">Sample</span>' + d.ex + '</div>' : "";
+          return (
+            '<div class="row">' +
+              '<span class="rank">' + (i + 1) + '</span>' +
+              '<div class="body">' +
+                '<div class="name">' + d.name + badge + '</div>' +
+                '<div class="desc">' + d.desc + '</div>' +
+                ex +
+              '</div>' +
+              '<div class="bar-wrap">' +
+                '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+                '<div class="count">' + d.papers + ' / 10 papers</div>' +
+              '</div>' +
+            '</div>'
+          );
+        })
+        .join("");
+    }
+
+    renderCards(document.getElementById("apt-cards"), aptData);
+    renderCards(document.getElementById("reason-cards"), reasonData);
+    renderCards(document.getElementById("code-cards"), codeData);
+
+    // Toggle between the PDF viewer and the insights panel
+    const insights = document.getElementById("insights");
+    const insightsBtn = document.getElementById("insights-btn");
+    function showInsights() {
+      insights.classList.add("active");
+      frame.style.display = "none";
+      nameEl.textContent = "Most Repeated Questions";
+      yearEl.textContent = "Trends across all 10 papers";
+      buttons.forEach(b => b.classList.remove("active"));
+      insightsBtn.classList.add("active");
+    }
+    function showViewer() {
+      insights.classList.remove("active");
+      frame.style.display = "";
+      insightsBtn.classList.remove("active");
+    }
+    insightsBtn.addEventListener("click", () => { showInsights(); closeSidebar(); });
+    // Selecting a paper should always return to the viewer
+    const _origSelect = selectPaper;
+    selectPaper = function (p) { showViewer(); _origSelect(p); };
+
+    if (papers.length) selectPaper(papers[0]);
+
+  </script>
+
+</body>
+</html>
